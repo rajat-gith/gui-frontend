@@ -1,79 +1,52 @@
 import React, { useState } from "react";
-import { Box, Tabs, Tab, Typography, Paper } from "@mui/material";
-import { useSelector } from "react-redux";
-
-import LoginComponent from "../components/LoginComponent";
-import RegisterComponent from "../components/RegisterComponent";
+import { Box, Link as MuiLink, Paper, Tab, Tabs, Typography } from "@mui/material";
+import StorageIcon from "@mui/icons-material/Storage";
+import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import AuthForm from "../components/AuthForm";
+import { clearAuthError } from "../store/authSlice";
 
 const AuthScreen = () => {
-  const [tabValue, setTabValue] = useState(0);
+  const dispatch = useDispatch();
+  const loading = useSelector((state) => state.auth.loading);
+  const [tab, setTab] = useState(0);
 
-  const handleTabChange = (event, newValue) => {
-    setTabValue(newValue);
+  const handleTabChange = (_, value) => {
+    setTab(value);
+    dispatch(clearAuthError());
   };
-
-  const userLogin = useSelector((state) => state.userLogin);
-  const { error, loading, userInfo } = userLogin;
 
   return (
     <Box
       sx={{
         display: "flex",
-        bgcolor: "var(--background-color)",
         alignItems: "center",
         justifyContent: "center",
         minHeight: "100vh",
-        transition: "all 0.3s ease-in-out",
-        padding: { xs: 2, md: 4 },
+        p: 2,
+        bgcolor: "background.default",
       }}
     >
-      <Paper
-        elevation={3}
-        sx={{
-          width: { xs: 300, md: 400 },
-          padding: { xs: 2, md: 3 },
-          backgroundColor: "var(--card-background)",
-          color: "var(--primary-text-color)",
-          borderRadius: "8px",
-          transition: "all 0.3s ease-in-out",
-        }}
-      >
-        <Typography
-          variant="h5"
-          align="center"
-          gutterBottom
-          sx={{
-            color: "var(--primary-text-color)",
-            marginBottom: { xs: 1, md: 2 },
-            transition: "all 0.3s ease-in-out",
-          }}
-        >
-          Welcome
+      <Paper variant="outlined" sx={{ width: "100%", maxWidth: 420, p: { xs: 3, md: 4 } }}>
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 1 }}>
+          <StorageIcon color="primary" />
+          <Typography variant="h5" component="h1" fontWeight={700}>
+            DB Dashboard
+          </Typography>
+        </Box>
+        <Typography variant="body2" color="text.secondary" align="center" sx={{ mb: 2 }}>
+          {tab === 0 ? "Welcome back, log in to continue" : "Create an account to get started"}
         </Typography>
-        <Tabs
-          value={tabValue}
-          onChange={handleTabChange}
-          centered
-          variant="fullWidth"
-          sx={{
-            marginBottom: 2,
-            "& .MuiTab-root": {
-              color: "var(--secondary-text-color)",
-              fontSize: { xs: "0.8rem", md: "1rem" },
-            },
-            "& .MuiTab-root.Mui-selected": {
-              color: "var(--primary-text-color)",
-            },
-            "& .MuiTabs-indicator": {
-              backgroundColor: "var(--button-background)",
-            },
-          }}
-        >
-          <Tab label="Login" />
+        <Tabs value={tab} onChange={handleTabChange} variant="fullWidth" sx={{ mb: 1 }}>
+          <Tab label="Log in" disabled={loading} />
           <Tab label="Register" disabled={loading} />
         </Tabs>
-        {tabValue === 0 && <LoginComponent />}
-        {tabValue === 1 && <RegisterComponent />}
+        <AuthForm key={tab} mode={tab === 0 ? "login" : "register"} />
+        <Typography variant="body2" align="center" sx={{ mt: 2 }}>
+          <MuiLink component={Link} to="/" color="text.secondary">
+            Back to home
+          </MuiLink>
+        </Typography>
       </Paper>
     </Box>
   );
